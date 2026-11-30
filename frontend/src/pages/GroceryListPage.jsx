@@ -1,4 +1,4 @@
-﻿
+
 /*
  * [Demo 3]
  * GroceryListPage.jsx

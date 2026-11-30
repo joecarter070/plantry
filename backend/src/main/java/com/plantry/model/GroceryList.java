@@ -1,4 +1,3 @@
-﻿
 package com.plantry.model;
 
 import org.springframework.data.annotation.Id;
