@@ -1,7 +1,20 @@
+
 package com.plantry.repository;
 
-/* [Demo 3]
-This is the Spring Data MongoDB repository interface for the "meal_plans" collection, handling persistence and plan lookups by user.
-*/
-public interface MealPlanRepository {
+import com.plantry.model.MealPlan;
+import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+/*
+ * [Demo 3]
+ * Repository for accessing the meal_plans collection.
+ * Supports CRUD operations and retrieving plans by user.
+ */
+@Repository
+public interface MealPlanRepository
+        extends MongoRepository<MealPlan, String> {
+
+    List<MealPlan> findByUserId(String userId);
 }
