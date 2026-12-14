@@ -1,4 +1,4 @@
-Markdown
+
 # Plantry — Meal Planning & Grocery List Web Application (Demo 3)
 
 Plantry is a full-stack meal planning web application that enables users to create custom recipe catalogues, track meal nutritional values, schedule meals onto a calendar, and generate consolidated grocery lists with interactive purchase tracking.
