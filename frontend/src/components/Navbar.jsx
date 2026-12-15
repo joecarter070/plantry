@@ -1,23 +1,50 @@
 ﻿/* [Demo 3]
 This is the top navigation bar component using React Router links to switch between Meals, Planner, Grocery List, and Login/Logout.
 */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useLocation} from 'react-router-dom';
+import axiosClient from '../api/axiosClient';
 
 export default function Navbar() {
     const navigate = useNavigate();
     const location = useLocation();
     const [user, setUser] = useState(null);
+    
+    const handleLogout = useCallback(async () => {
+        try {
+            await axiosClient.post('/users/logout');
+        } catch {
+        } finally {
+            localStorage.removeItem('plantryUser');
+            setUser(null);
+            navigate('/login');
+        }
+    }, [navigate]);
+
     useEffect(() => {
         const storedUser = localStorage.getItem('plantryUser');
-        setUser(storedUser ? JSON.parse(storedUser) : null);
-    }, [location]);
+        if (!storedUser) {
+            setUser(null);
+            return;
+        }
 
-    const handleLogout = () => {
-        localStorage.removeItem('plantryUser');
-        setUser(null);
-        navigate('/login')
-    };
+        const parsedUser = JSON.parse(storedUser);
+        if (parsedUser.expiresAt && Date.now() >= parsedUser.expiresAt) {
+            handleLogout();
+            return;
+        }
+
+        setUser(parsedUser);
+
+        if (parsedUser.expiresAt) {
+            const remainingMs = parsedUser.expiresAt - Date.now();
+            const timer = setTimeout(() => {
+                handleLogout();
+            }, remainingMs);
+            return () => clearTimeout(timer);
+        }
+    }, [location, handleLogout]);
+
     return(
         <nav style={{
       display: 'flex',

@@ -6,13 +6,17 @@ import com.plantry.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
 
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 /*
  * [Demo 3]
@@ -57,4 +61,21 @@ public class UserController {
 
         return ResponseEntity.ok(user);
     }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(HttpSession session) {
+        session.invalidate();
+        
+        return ResponseEntity.ok(Map.of("message", "Logged out successfully."));
+    }
+    
+    @GetMapping("/me")
+    public ResponseEntity<AuthDTO> getCurrentUser(HttpSession session) {
+        String userId = (String) session.getAttribute("userId");
+        if (userId == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not authenticated.");
+        }
+        return ResponseEntity.ok(userService.getCurrentUser(userId));
+    }
+    
 }
